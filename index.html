@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Diagramas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #f1c40f;
+            --background-color: #f8f9fa;
+            --card-background: #fff;
+            --border-color: #ddd;
+            --text-color: #333;
+            --light-text-color: #7f8c8d;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1a2530 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin: 20px 0 15px;
+            color: var(--primary-color);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            margin: 15px 0 10px;
+            color: var(--primary-color);
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .main-content {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-container {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        button {
+            padding: 12px 20px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        button i {
+            font-size: 1rem;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-danger {
+            background-color: var(--error-color);
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-warning {
+            background-color: #f39c12;
+        }
+
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+
+        .btn-info {
+            background-color: #17a2b8;
+        }
+
+        .btn-info:hover {
+            background-color: #138496;
+        }
+
+        .card {
+            background-color: var(--card-background);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .card-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        .card-content {
+            color: var(--light-text-color);
+            font-size: 0.9rem;
+        }
+
+        .item-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .list-item {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 6px 10px;
+            font-size: 0.85rem;
+        }
+
+        .material-item {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .material-title {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .tab-container {
+            margin-top: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .tab.active {
+            border-bottom-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: var(--transition);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .notification.success {
+            background-color: var(--success-color);
+        }
+
+        .notification.error {
+            background-color: var(--error-color);
+        }
+
+        .image-preview {
+            width: 100px;
+            height: 100px;
+            border: 2px dashed var(--border-color);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .data-preview {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            position: relative;
+        }
+
+        .copy-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .preview-canvas {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .preview-item {
+            background-color: white;
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .preview-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .preview-item img {
+            max-width: 100%;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+
+        .preview-item .title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preview-item .subtitle {
+            font-size: 0.8rem;
+            color: var(--light-text-color);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--light-text-color);
+            font-size: 0.9rem;
+        }
+
+        .batch-input {
+            width: 100%;
+            height: 100px;
+            margin-top: 10px;
+            font-family: monospace;
+        }
+
+        .batch-hint {
+            font-size: 0.8rem;
+            color: var(--light-text-color);
+            margin-top: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--light-text-color);
+        }
+
+        .pdf-item {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .pdf-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .pdf-action-btn {
+            padding: 3px 8px;
+            font-size: 0.8rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .webmotors-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .custom-image-group {
+            margin-top: 10px;
+            display: none;
+        }
+
+        .copy-constant-btn {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-constant-btn:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-tools"></i> Gerenciador de Diagramas de Manutenção</h1>
+            <p>Adicione e gerencie fabricantes, modelos, submodelos e materiais</p>
+        </header>
+
+        <div class="app-container">
+            <div class="sidebar">
+                <h2><i class="fas fa-plus-circle"></i> Adicionar Novo</h2>
+                
+                <div class="tabs">
+                    <div class="tab active" data-tab="fabricante">Fabricante</div>
+                    <div class="tab" data-tab="modelo">Modelo</div>
+                    <div class="tab" data-tab="submodelo">Submodelo</div>
+                    <div class="tab" data-tab="partes">Partes/PDFs</div>
+                </div>
+
+                <div class="tab-content active" id="fabricante-tab">
+                    <div class="form-group">
+                        <label for="manufacturer-name">Nome do Fabricante</label>
+                        <input type="text" id="manufacturer-name" placeholder="Ex: FIAT">
+                    </div>
+                    <div class="form-group">
+                        <label for="manufacturer-image">URL da Imagem (WebMotors)</label>
+                        <input type="text" id="manufacturer-image" placeholder="https://...">
+                    </div>
+                    <div class="webmotors-toggle">
+                        <input type="checkbox" id="manufacturer-webmotors" checked>
+                        <label for="manufacturer-webmotors">Usar imagem WebMotors</label>
+                    </div>
+                    <div class="form-group custom-image-group" id="custom-image-group">
+                        <label for="manufacturer-custom-image">URL da Imagem Personalizada</label>
+                        <input type="text" id="manufacturer-custom-image" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label for="manufacturer-batch">Adicionar Vários (um por linha: nome,url)</label>
+                        <textarea id="manufacturer-batch" class="batch-input" placeholder="FIAT,https://www.webmotors.com.br/...&#10;VOLKSWAGEN,https://www.webmotors.com.br/..."></textarea>
+                        <div class="batch-hint">Digite no formato: nome,url (um por linha)</div>
+                    </div>
+                    <button id="add-manufacturer" class="btn-success">
+                        <i class="fas fa-save"></i> Adicionar Fabricante(s)
+                    </button>
+                </div>
+
+                <div class="tab-content" id="modelo-tab">
+                    <div class="form-group">
+                        <label for="manufacturer-select">Selecione o Fabricante</label>
+                        <select id="manufacturer-select"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="model-name">Nome do Modelo</label>
+                        <input type="text" id="model-name" placeholder="Ex: UNO">
+                    </div>
+                    <div class="form-group">
+                        <label for="model-image">URL da Imagem</label>
+                        <input type="text" id="model-image" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label for="model-batch">Adicionar Vários (um por linha: nome,url)</label>
+                        <textarea id="model-batch" class="batch-input" placeholder="UNO,https://...&#10;PALIO,https://..."></textarea>
+                        <div class="batch-hint">Digite no formato: nome,url (um por linha)</div>
+                    </div>
+                    <button id="add-model" class="btn-success">
+                        <i class="fas fa-save"></i> Adicionar Modelo(s)
+                    </button>
+                </div>
+
+                <div class="tab-content" id="submodelo-tab">
+                    <div class="form-group">
+                        <label for="manufacturer-select-sub">Selecione o Fabricante</label>
+                        <select id="manufacturer-select-sub"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="model-select-sub">Selecione o Modelo</label>
+                        <select id="model-select-sub"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="submodel-name">Nome do Submodelo</label>
+                        <input type="text" id="submodel-name" placeholder="Ex: UNO MILLE 1.0 2012">
+                    </div>
+                    <div class="form-group">
+                        <label for="submodel-image">URL da Imagem</label>
+                        <input type="text" id="submodel-image" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label for="submodel-batch">Adicionar Vários (um por linha: nome,url)</label>
+                        <textarea id="submodel-batch" class="batch-input" placeholder="UNO MILLE 1.0 2012,https://...&#10;UNO FIRE 1.0 2013,https://..."></textarea>
+                        <div class="batch-hint">Digite no formato: nome,url (um por linha)</div>
+                    </div>
+                    
+                    <h3>Materiais de Manutenção</h3>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="injection-material" value="injection" checked>
+                            <label for="injection-material">Injeção Eletrônica</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="lubrication-material" value="lubrication" checked>
+                            <label for="lubrication-material">Lubrificação</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="transmission-material" value="transmission" checked>
+                            <label for="transmission-material">Transmissão</label>
+                        </div>
+                    </div>
+                    
+                    <button id="add-submodel" class="btn-success">
+                        <i class="fas fa-save"></i> Adicionar Submodelo(s)
+                    </button>
+                </div>
+
+                <div class="tab-content" id="partes-tab">
+                    <div class="form-group">
+                        <label for="manufacturer-select-parts">Selecione o Fabricante</label>
+                        <select id="manufacturer-select-parts"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="model-select-parts">Selecione o Modelo</label>
+                        <select id="model-select-parts"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="submodel-select-parts">Selecione o Submodelo</label>
+                        <select id="submodel-select-parts"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="part-name">Nome da Parte</label>
+                        <input type="text" id="part-name" placeholder="Ex: ESQUEMA ELÉTRICO">
+                    </div>
+                    <div class="form-group">
+                        <label for="part-image">URL da Imagem</label>
+                        <input type="text" id="part-image" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdf-title">Título do PDF</label>
+                        <input type="text" id="pdf-title" placeholder="Ex: MANUAL ELÉTRICO">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdf-size">Tamanho do PDF</label>
+                        <input type="text" id="pdf-size" placeholder="Ex: 250 KB">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdf-date">Data do PDF</label>
+                        <input type="text" id="pdf-date" placeholder="Ex: 01/02/2020">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdf-file">Arquivo/Link do PDF</label>
+                        <input type="text" id="pdf-file" placeholder="Ex: manual_eletrico.pdf ou link Google Drive">
+                    </div>
+                    <button id="add-pdf" class="btn-info">
+                        <i class="fas fa-plus"></i> Adicionar PDF
+                    </button>
+                    <div id="pdfs-list" style="margin-top: 15px;"></div>
+                    <button id="add-part" class="btn-success" style="margin-top: 15px;">
+                        <i class="fas fa-save"></i> Adicionar Parte
+                    </button>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <h2><i class="fas fa-database"></i> Dados Armazenados</h2>
+                
+                <div class="form-group">
+                    <label for="manufacturer-view">Selecione o Fabricante para Visualizar</label>
+                    <select id="manufacturer-view"></select>
+                </div>
+                
+                <div id="manufacturer-details">
+                    <div class="card">
+                        <div class="card-title">Informações do Fabricante</div>
+                        <div class="card-content">Selecione um fabricante para visualizar os detalhes</div>
+                    </div>
+                </div>
+                
+                <div id="model-list">
+                    <h3>Modelos</h3>
+                    <div class="item-list" id="models-container">
+                        <div class="list-item">Nenhum modelo encontrado</div>
+                    </div>
+                </div>
+                
+                <div id="submodel-list">
+                    <h3>Submodelos</h3>
+                    <div class="item-list" id="submodels-container">
+                        <div class="list-item">Nenhum submodelo encontrado</div>
+                    </div>
+                </div>
+                
+                <div class="actions" style="margin-top: 20px;">
+                    <button id="export-data" class="btn-success">
+                        <i class="fas fa-download"></i> Exportar Dados
+                    </button>
+                    <button id="import-data" class="">
+                        <i class="fas fa-upload"></i> Importar Dados
+                    </button>
+                    <button id="clear-data" class="btn-danger">
+                        <i class="fas fa-trash"></i> Limpar Tudo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="preview-container">
+            <h2><i class="fas fa-code"></i> Constante de Dados</h2>
+            <div class="data-preview" id="data-preview">
+                // Os dados aparecerão aqui...
+                <button class="copy-button" id="copy-data">
+                    <i class="fas fa-copy"></i> Copiar
+                </button>
+            </div>
+            
+            <button id="copy-constant" class="copy-constant-btn">
+                <i class="fas fa-copy"></i> Copiar Toda a Constante
+            </button>
+            
+            <h2 style="margin-top: 20px;"><i class="fas fa-eye"></i> Visualização dos Dados</h2>
+            <div class="preview-canvas" id="preview-canvas">
+                <div class="preview-item">
+                    <i class="fas fa-industry" style="font-size: 2rem; color: #7f8c8d;"></i>
+                    <div class="title">Seus dados aparecerão aqui</div>
+                    <div class="subtitle">Adicione fabricantes para visualizar</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para edição de imagens e PDFs -->
+        <div class="modal" id="edit-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="modal-title">Editar</h3>
+                    <button class="modal-close" id="modal-close">&times;</button>
+                </div>
+                <div id="modal-body">
+                    <!-- Conteúdo dinâmico será inserido aqui -->
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-danger" id="modal-cancel">Cancelar</button>
+                    <button class="btn-success" id="modal-save">Salvar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="notification" class="notification"></div>
+        
+        <footer>
+            <p>Gerenciador de Diagramas de Manutenção &copy; 2023 | Desenvolvido para facilitar a organização de dados técnicos</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Elementos da UI
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const manufacturerSelect = document.getElementById('manufacturer-select');
+            const manufacturerView = document.getElementById('manufacturer-view');
+            const manufacturerSelectSub = document.getElementById('manufacturer-select-sub');
+            const modelSelectSub = document.getElementById('model-select-sub');
+            const manufacturerSelectParts = document.getElementById('manufacturer-select-parts');
+            const modelSelectParts = document.getElementById('model-select-parts');
+            const submodelSelectParts = document.getElementById('submodel-select-parts');
+            const modelsContainer = document.getElementById('models-container');
+            const submodelsContainer = document.getElementById('submodels-container');
+            const manufacturerDetails = document.getElementById('manufacturer-details');
+            const dataPreview = document.getElementById('data-preview');
+            const previewCanvas = document.getElementById('preview-canvas');
+            const notification = document.getElementById('notification');
+            const copyButton = document.getElementById('copy-data');
+            const copyConstantButton = document.getElementById('copy-constant');
+            const modal = document.getElementById('edit-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalBody = document.getElementById('modal-body');
+            const modalClose = document.getElementById('modal-close');
+            const modalCancel = document.getElementById('modal-cancel');
+            const modalSave = document.getElementById('modal-save');
+            const pdfsList = document.getElementById('pdfs-list');
+            const webmotorsToggle = document.getElementById('manufacturer-webmotors');
+            const customImageGroup = document.getElementById('custom-image-group');
+            const customImageInput = document.getElementById('manufacturer-custom-image');
+            
+            // Variáveis para controle
+            let currentPDFs = [];
+            let editingItem = null;
+            let editingType = '';
+            let editingPartIndex = null;
+            let editingPdfIndex = null;
+            
+            // Dados
+            let data = {
+                manufacturers: []
+            };
+            
+            // Materiais padrão
+            const defaultMaterials = {
+                injection: {
+                    name: 'ESQUEMA ELÉTRICO',
+                    image: 'https://cdn-icons-png.flaticon.com/512/2070/2070478.png',
+                    pdfs: [
+                        { title: 'TESTE BOBINA IGNIÇÃO PDF', size: '150 KB', date: '31/01/2020', file: 'teste_bobina_ignicao.pdf' },
+                        { title: 'ESQUEMA ELÉTRICO PDF', size: '250 KB', date: '01/02/2020', file: 'esquema_eletrico.pdf' },
+                        { title: 'TESTE SENSOR ROTAÇÃO PDF', size: '180 KB', date: '02/02/2020', file: 'teste_sensor_rotacao.pdf' }
+                    ]
+                },
+                lubrication: {
+                    name: 'LUBRIFICANTES',
+                    image: 'https://cdn-icons-png.flaticon.com/512/3146/3146584.png',
+                    pdfs: [
+                        { title: 'Tabela de Lubrificantes', size: '120 KB', date: '15/03/2020', file: 'tabela_lubrificantes.pdf' }
+                    ]
+                },
+                transmission: {
+                    name: 'TRANSMISSÃO',
+                    image: 'https://cdn-icons-png.flaticon.com/512/2843/2843253.png',
+                    pdfs: [
+                        { title: 'DIAGRAMA TRANSMISSÃO', size: '300 KB', date: '10/03/2020', file: 'diagrama_transmissao.pdf' }
+                    ]
+                }
+            };
+            
+            // Inicialização
+            initApp();
+            
+            // Inicializar aplicação
+            function initApp() {
+                loadData();
+                setupEventListeners();
+                updateSelects();
+                updateManufacturerView();
+                updateDataPreview();
+                updatePreviewCanvas();
+            }
+            
+            // Configurar event listeners
+            function setupEventListeners() {
+                // Tabs
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const tabId = tab.dataset.tab;
+                        
+                        tabs.forEach(t => t.classList.remove('active'));
+                        tabContents.forEach(tc => tc.classList.remove('active'));
+                        
+                        tab.classList.add('active');
+                        document.getElementById(`${tabId}-tab`).classList.add('active');
+                        
+                        // Atualizar selects quando mudar de aba
+                        if (tabId === 'modelo' || tabId === 'submodelo' || tabId === 'partes') {
+                            updateSelects();
+                        }
+                    });
+                });
+                
+                // Botões de adicionar
+                document.getElementById('add-manufacturer').addEventListener('click', addManufacturer);
+                document.getElementById('add-model').addEventListener('click', addModel);
+                document.getElementById('add-submodel').addEventListener('click', addSubmodel);
+                document.getElementById('add-part').addEventListener('click', addPart);
+                document.getElementById('add-pdf').addEventListener('click', addPDF);
+                
+                // Seleção de fabricante para visualização
+                manufacturerView.addEventListener('change', updateManufacturerView);
+                
+                // Atualizar selects quando fabricante for selecionado
+                manufacturerSelect.addEventListener('change', updateModelSelect);
+                manufacturerSelectSub.addEventListener('change', updateModelSelectSub);
+                manufacturerSelectParts.addEventListener('change', updateModelSelectParts);
+                
+                // Atualizar select de submodelos quando modelo for selecionado
+                modelSelectSub.addEventListener('change', updateSubmodelSelectSub);
+                modelSelectParts.addEventListener('change', updateSubmodelSelectParts);
+                
+                // Botões de ação
+                document.getElementById('export-data').addEventListener('click', exportData);
+                document.getElementById('import-data').addEventListener('click', importData);
+                document.getElementById('clear-data').addEventListener('click', clearData);
+                
+                // Botão de copiar
+                copyButton.addEventListener('click', copyDataToClipboard);
+                copyConstantButton.addEventListener('click', copyConstantToClipboard);
+                
+                // Toggle WebMotors
+                webmotorsToggle.addEventListener('change', () => {
+                    if (webmotorsToggle.checked) {
+                        customImageGroup.style.display = 'none';
+                    } else {
+                        customImageGroup.style.display = 'block';
+                    }
+                });
+                
+                // Modal
+                modalClose.addEventListener('click', () => {
+                    modal.style.display = 'none';
+                });
+                
+                modalCancel.addEventListener('click', () => {
+                    modal.style.display = 'none';
+                });
+                
+                modalSave.addEventListener('click', saveEdit);
+                
+                window.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Carregar dados do localStorage
+            function loadData() {
+                const savedData = localStorage.getItem('maintenanceData');
+                if (savedData) {
+                    data = JSON.parse(savedData);
+                }
+            }
+            
+            // Salvar dados no localStorage
+            function saveData() {
+                localStorage.setItem('maintenanceData', JSON.stringify(data));
+                updateDataPreview();
+                updatePreviewCanvas();
+            }
+            
+            // Atualizar todos os selects
+            function updateSelects() {
+                updateManufacturerSelects();
+                updateModelSelect();
+                updateModelSelectSub();
+                updateModelSelectParts();
+            }
+            
+            // Atualizar selects de fabricantes
+            function updateManufacturerSelects() {
+                // Limpar selects de fabricantes
+                manufacturerSelect.innerHTML = '';
+                manufacturerView.innerHTML = '';
+                manufacturerSelectSub.innerHTML = '';
+                manufacturerSelectParts.innerHTML = '';
+                
+                // Adicionar opção padrão
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = 'Selecione um fabricante';
+                manufacturerSelect.appendChild(defaultOption.cloneNode(true));
+                manufacturerView.appendChild(defaultOption.cloneNode(true));
+                manufacturerSelectSub.appendChild(defaultOption.cloneNode(true));
+                manufacturerSelectParts.appendChild(defaultOption.cloneNode(true));
+                
+                // Adicionar fabricantes
+                data.manufacturers.forEach(manufacturer => {
+                    const option = document.createElement('option');
+                    option.value = manufacturer.name;
+                    option.textContent = manufacturer.name;
+                    manufacturerSelect.appendChild(option.cloneNode(true));
+                    manufacturerView.appendChild(option.cloneNode(true));
+                    manufacturerSelectSub.appendChild(option.cloneNode(true));
+                    manufacturerSelectParts.appendChild(option.cloneNode(true));
+                });
+            }
+            
+            // Atualizar select de modelos (para aba de modelos)
+            function updateModelSelect() {
+                const modelSelect = document.getElementById('model-select-sub');
+                modelSelect.innerHTML = '';
+                
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = 'Selecione um modelo';
+                modelSelect.appendChild(defaultOption);
+                
+                const manufacturerName = manufacturerSelect.value;
+                if (!manufacturerName) return;
+                
+                const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                if (manufacturer && manufacturer.models) {
+                    manufacturer.models.forEach(model => {
+                        const option = document.createElement('option');
+                        option.value = model.name;
+                        option.textContent = model.name;
+                        modelSelect.appendChild(option);
+                    });
+                }
+            }
+            
+            // Atualizar select de modelos (para aba de submodelos)
+            function updateModelSelectSub() {
+                const modelSelect = document.getElementById('model-select-sub');
+                modelSelect.innerHTML = '';
+                
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = 'Selecione um modelo';
+                modelSelect.appendChild(defaultOption);
+                
+                const manufacturerName = manufacturerSelectSub.value;
+                if (!manufacturerName) return;
+                
+                const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                if (manufacturer && manufacturer.models) {
+                    manufacturer.models.forEach(model => {
+                        const option = document.createElement('option');
+                        option.value = model.name;
+                        option.textContent = model.name;
+                        modelSelect.appendChild(option);
+                    });
+                }
+            }
+            
+            // Atualizar select de modelos (para aba de partes)
+            function updateModelSelectParts() {
+                const modelSelect = document.getElementById('model-select-parts');
+                modelSelect.innerHTML = '';
+                
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = 'Selecione um modelo';
+                modelSelect.appendChild(defaultOption);
+                
+                const manufacturerName = manufacturerSelectParts.value;
+                if (!manufacturerName) return;
+                
+                const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                if (manufacturer && manufacturer.models) {
+                    manufacturer.models.forEach(model => {
+                        const option = document.createElement('option');
+                        option.value = model.name;
+                        option.textContent = model.name;
+                        modelSelect.appendChild(option);
+                    });
+                }
+            }
+            
+            // Atualizar select de submodelos (para aba de submodelos)
+            function updateSubmodelSelectSub() {
+                const submodelSelect = document.getElementById('submodel-select-parts');
+                submodelSelect.innerHTML = '';
+                
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = 'Selecione um submodelo';
+                submodelSelect.appendChild(defaultOption);
+                
+                const manufacturerName = manufacturerSelectSub.value;
+                const modelName = modelSelectSub.value;
+                
+                if (!manufacturerName || !modelName) return;
+                
+                const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                if (!manufacturer || !manufacturer.models) return;
+                
+                const model = manufacturer.models.find(m => m.name === modelName);
+                if (!model || !model.submodels) return;
+                
+                model.submodels.forEach(submodel => {
+                    const option = document.createElement('option');
+                    option.value = submodel.name;
+                    option.textContent = submodel.name;
+                    submodelSelect.appendChild(option);
+                });
+            }
+            
+            // Atualizar select de submodelos (para aba de partes)
+            function updateSubmodelSelectParts() {
+                const submodelSelect = document.getElementById('submodel-select-parts');
+                submodelSelect.innerHTML = '';
+                
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = 'Selecione um submodelo';
+                submodelSelect.appendChild(defaultOption);
+                
+                const manufacturerName = manufacturerSelectParts.value;
+                const modelName = modelSelectParts.value;
+                
+                if (!manufacturerName || !modelName) return;
+                
+                const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                if (!manufacturer || !manufacturer.models) return;
+                
+                const model = manufacturer.models.find(m => m.name === modelName);
+                if (!model || !model.submodels) return;
+                
+                model.submodels.forEach(submodel => {
+                    const option = document.createElement('option');
+                    option.value = submodel.name;
+                    option.textContent = submodel.name;
+                    submodelSelect.appendChild(option);
+                });
+            }
+            
+            // Atualizar visualização do fabricante
+            function updateManufacturerView() {
+                const manufacturerName = manufacturerView.value;
+                if (!manufacturerName) {
+                    manufacturerDetails.innerHTML = `
+                        <div class="card">
+                            <div class="card-title">Informações do Fabricante</div>
+                            <div class="card-content">Selecione um fabricante para visualizar os detalhes</div>
+                        </div>
+                    `;
+                    modelsContainer.innerHTML = '<div class="list-item">Nenhum modelo encontrado</div>';
+                    submodelsContainer.innerHTML = '<div class="list-item">Nenhum submodelo encontrado</div>';
+                    return;
+                }
+                
+                const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                if (!manufacturer) return;
+                
+                manufacturerDetails.innerHTML = `
+                    <div class="card">
+                        <div class="card-title">${manufacturer.name}</div>
+                        <div class="card-content">
+                            <div class="image-preview">
+                                <img src="${manufacturer.image}" alt="${manufacturer.name}" onerror="this.style.display='none'">
+                            </div>
+                            <p>Modelos: ${manufacturer.models ? manufacturer.models.length : 0}</p>
+                            <p>WebMotors: ${manufacturer.useWebmotors !== false ? 'Ativado' : 'Desativado'}</p>
+                        </div>
+                        <div class="actions">
+                            <button class="action-btn btn-warning edit-item" data-type="manufacturer" data-name="${manufacturer.name}">
+                                <i class="fas fa-edit"></i> Editar
+                            </button>
+                            <button class="action-btn btn-danger delete-item" data-type="manufacturer" data-name="${manufacturer.name}">
+                                <i class="fas fa-trash"></i> Excluir
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                // Adicionar event listeners para botões de editar/excluir fabricante
+                document.querySelector('.edit-item').addEventListener('click', (e) => {
+                    const type = e.target.closest('button').dataset.type;
+                    const name = e.target.closest('button').dataset.name;
+                    openEditModal(type, name);
+                });
+                
+                document.querySelector('.delete-item').addEventListener('click', (e) => {
+                    const type = e.target.closest('button').dataset.type;
+                    const name = e.target.closest('button').dataset.name;
+                    deleteItem(type, name);
+                });
+                
+                // Atualizar lista de modelos
+                if (manufacturer.models && manufacturer.models.length > 0) {
+                    modelsContainer.innerHTML = '';
+                    manufacturer.models.forEach(model => {
+                        const modelItem = document.createElement('div');
+                        modelItem.className = 'list-item';
+                        modelItem.innerHTML = `
+                            <div>
+                                <div>${model.name}</div>
+                                <div style="font-size: 0.8rem; color: #7f8c8d">Submodelos: ${model.submodels ? model.submodels.length : 0}</div>
+                            </div>
+                            <div class="actions">
+                                <button class="action-btn btn-warning edit-item" data-type="model" data-manufacturer="${manufacturer.name}" data-name="${model.name}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn btn-danger delete-item" data-type="model" data-manufacturer="${manufacturer.name}" data-name="${model.name}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        `;
+                        modelsContainer.appendChild(modelItem);
+                    });
+                    
+                    // Adicionar event listeners para botões de editar/excluir
+                    modelsContainer.querySelectorAll('.edit-item').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const type = btn.dataset.type;
+                            const manufacturerName = btn.dataset.manufacturer;
+                            const name = btn.dataset.name;
+                            openEditModal(type, name, manufacturerName);
+                        });
+                    });
+                    
+                    modelsContainer.querySelectorAll('.delete-item').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const type = btn.dataset.type;
+                            const manufacturerName = btn.dataset.manufacturer;
+                            const name = btn.dataset.name;
+                            deleteItem(type, name, manufacturerName);
+                        });
+                    });
+                } else {
+                    modelsContainer.innerHTML = '<div class="list-item">Nenhum modelo encontrado</div>';
+                }
+                
+                // Atualizar lista de submodelos (mostrar todos os submodelos do fabricante)
+                let allSubmodels = [];
+                if (manufacturer.models) {
+                    manufacturer.models.forEach(model => {
+                        if (model.submodels) {
+                            model.submodels.forEach(submodel => {
+                                allSubmodels.push({
+                                    model: model.name,
+                                    submodel: submodel
+                                });
+                            });
+                        }
+                    });
+                }
+                
+                if (allSubmodels.length > 0) {
+                    submodelsContainer.innerHTML = '';
+                    allSubmodels.forEach(item => {
+                        const submodelItem = document.createElement('div');
+                        submodelItem.className = 'list-item';
+                        submodelItem.innerHTML = `
+                            <div>
+                                <div><strong>${item.submodel.name}</strong></div>
+                                <div style="font-size: 0.8rem; color: #7f8c8d">Modelo: ${item.model}</div>
+                            </div>
+                            <div class="actions">
+                                <button class="action-btn btn-warning edit-item" data-type="submodel" data-manufacturer="${manufacturer.name}" data-model="${item.model}" data-name="${item.submodel.name}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn btn-danger delete-item" data-type="submodel" data-manufacturer="${manufacturer.name}" data-model="${item.model}" data-name="${item.submodel.name}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        `;
+                        submodelsContainer.appendChild(submodelItem);
+                    });
+                    
+                    // Adicionar event listeners para botões de editar/excluir
+                    submodelsContainer.querySelectorAll('.edit-item').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const type = btn.dataset.type;
+                            const manufacturerName = btn.dataset.manufacturer;
+                            const modelName = btn.dataset.model;
+                            const name = btn.dataset.name;
+                            openEditModal(type, name, manufacturerName, modelName);
+                        });
+                    });
+                    
+                    submodelsContainer.querySelectorAll('.delete-item').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const type = btn.dataset.type;
+                            const manufacturerName = btn.dataset.manufacturer;
+                            const modelName = btn.dataset.model;
+                            const name = btn.dataset.name;
+                            deleteItem(type, name, manufacturerName, modelName);
+                        });
+                    });
+                } else {
+                    submodelsContainer.innerHTML = '<div class="list-item">Nenhum submodelo encontrado</div>';
+                }
+            }
+            
+            // Abrir modal de edição
+            function openEditModal(type, name, manufacturerName, modelName) {
+                editingType = type;
+                editingItem = { name, manufacturerName, modelName };
+                
+                let item;
+                if (type === 'manufacturer') {
+                    item = data.manufacturers.find(m => m.name === name);
+                    modalTitle.textContent = `Editar Fabricante: ${name}`;
+                    
+                    modalBody.innerHTML = `
+                        <div class="form-group">
+                            <label for="edit-name">Nome</label>
+                            <input type="text" id="edit-name" value="${item.name}">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-image">URL da Imagem</label>
+                            <input type="text" id="edit-image" value="${item.image}">
+                        </div>
+                        <div class="webmotors-toggle">
+                            <input type="checkbox" id="edit-webmotors" ${item.useWebmotors !== false ? 'checked' : ''}>
+                            <label for="edit-webmotors">Usar imagem WebMotors</label>
+                        </div>
+                    `;
+                } else if (type === 'model') {
+                    const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                    item = manufacturer.models.find(m => m.name === name);
+                    modalTitle.textContent = `Editar Modelo: ${name}`;
+                    
+                    modalBody.innerHTML = `
+                        <div class="form-group">
+                            <label for="edit-name">Nome</label>
+                            <input type="text" id="edit-name" value="${item.name}">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-image">URL da Imagem</label>
+                            <input type="text" id="edit-image" value="${item.image}">
+                        </div>
+                    `;
+                } else if (type === 'submodel') {
+                    const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                    const model = manufacturer.models.find(m => m.name === modelName);
+                    item = model.submodels.find(s => s.name === name);
+                    modalTitle.textContent = `Editar Submodelo: ${name}`;
+                    
+                    modalBody.innerHTML = `
+                        <div class="form-group">
+                            <label for="edit-name">Nome</label>
+                            <input type="text" id="edit-name" value="${item.name}">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-image">URL da Imagem</label>
+                            <input type="text" id="edit-image" value="${item.image}">
+                        </div>
+                        <h3>Partes</h3>
+                        <div id="edit-parts-list"></div>
+                        <button class="btn-info" id="add-part-button" style="margin-top: 10px;">Adicionar Parte</button>
+                    `;
+                    
+                    // Preencher lista de partes
+                    const partsList = document.getElementById('edit-parts-list');
+                    partsList.innerHTML = '';
+                    
+                    if (item.parts && item.parts.length > 0) {
+                        item.parts.forEach((part, index) => {
+                            const partElement = document.createElement('div');
+                            partElement.className = 'pdf-item';
+                            partElement.innerHTML = `
+                                <div><strong>${part.name}</strong></div>
+                                <div style="font-size: 0.8rem;">Imagem: ${part.image}</div>
+                                <div style="font-size: 0.8rem;">PDFs: ${part.pdfs ? part.pdfs.length : 0}</div>
+                                <div class="pdf-actions">
+                                    <button class="pdf-action-btn btn-warning edit-part" data-index="${index}">Editar Parte</button>
+                                    <button class="pdf-action-btn btn-danger delete-part" data-index="${index}">Excluir Parte</button>
+                                </div>
+                            `;
+                            partsList.appendChild(partElement);
+                        });
+                    } else {
+                        partsList.innerHTML = '<div class="pdf-item">Nenhuma parte encontrada</div>';
+                    }
+                }
+                
+                // Adicionar event listeners
+                if (type === 'submodel') {
+                    document.getElementById('add-part-button').addEventListener('click', () => {
+                        openPartModal(manufacturerName, modelName, name);
+                    });
+                    
+                    // Adicionar event listeners para editar/excluir partes
+                    document.querySelectorAll('.edit-part').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const index = e.target.dataset.index;
+                            openPartModal(manufacturerName, modelName, name, index);
+                        });
+                    });
+                    
+                    document.querySelectorAll('.delete-part').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const index = e.target.dataset.index;
+                            deletePart(manufacturerName, modelName, name, index);
+                        });
+                    });
+                }
+                
+                modal.style.display = 'flex';
+            }
+            
+            // Salvar edição
+            function saveEdit() {
+                if (editingType === 'manufacturer') {
+                    const newName = document.getElementById('edit-name').value;
+                    const newImage = document.getElementById('edit-image').value;
+                    const useWebmotors = document.getElementById('edit-webmotors').checked;
+                    
+                    const manufacturer = data.manufacturers.find(m => m.name === editingItem.name);
+                    manufacturer.name = newName;
+                    manufacturer.image = newImage;
+                    manufacturer.useWebmotors = useWebmotors;
+                } else if (editingType === 'model') {
+                    const newName = document.getElementById('edit-name').value;
+                    const newImage = document.getElementById('edit-image').value;
+                    
+                    const manufacturer = data.manufacturers.find(m => m.name === editingItem.manufacturerName);
+                    const model = manufacturer.models.find(m => m.name === editingItem.name);
+                    model.name = newName;
+                    model.image = newImage;
+                } else if (editingType === 'submodel') {
+                    const newName = document.getElementById('edit-name').value;
+                    const newImage = document.getElementById('edit-image').value;
+                    
+                    const manufacturer = data.manufacturers.find(m => m.name === editingItem.manufacturerName);
+                    const model = manufacturer.models.find(m => m.name === editingItem.modelName);
+                    const submodel = model.submodels.find(s => s.name === editingItem.name);
+                    submodel.name = newName;
+                    submodel.image = newImage;
+                }
+                
+                saveData();
+                updateSelects();
+                updateManufacturerView();
+                modal.style.display = 'none';
+                
+                showNotification('Alterações salvas com sucesso', 'success');
+            }
+            
+            // Abrir modal para adicionar/editar parte
+            function openPartModal(manufacturerName, modelName, submodelName, partIndex = null) {
+                const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                const model = manufacturer.models.find(m => m.name === modelName);
+                const submodel = model.submodels.find(s => s.name === submodelName);
+                
+                let part = null;
+                if (partIndex !== null) {
+                    part = submodel.parts[partIndex];
+                    editingPartIndex = partIndex;
+                } else {
+                    editingPartIndex = null;
+                }
+                
+                modalTitle.textContent = part ? `Editar Parte: ${part.name}` : 'Adicionar Nova Parte';
+                
+                modalBody.innerHTML = `
+                    <div class="form-group">
+                        <label for="part-name">Nome da Parte</label>
+                        <input type="text" id="part-name" value="${part ? part.name : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label for="part-image">URL da Imagem</label>
+                        <input type="text" id="part-image" value="${part ? part.image : ''}">
+                    </div>
+                    <h3>PDFs</h3>
+                    <div id="part-pdfs-list"></div>
+                    <div class="form-group">
+                        <label for="pdf-title">Título do PDF</label>
+                        <input type="text" id="pdf-title" placeholder="Ex: MANUAL ELÉTRICO">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdf-size">Tamanho do PDF</label>
+                        <input type="text" id="pdf-size" placeholder="Ex: 250 KB">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdf-date">Data do PDF</label>
+                        <input type="text" id="pdf-date" placeholder="Ex: 01/02/2020">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdf-file">Arquivo/Link do PDF</label>
+                        <input type="text" id="pdf-file" placeholder="Ex: manual_eletrico.pdf ou link Google Drive">
+                    </div>
+                    <button class="btn-info" id="add-pdf-button">Adicionar PDF</button>
+                `;
+                
+                // Preencher lista de PDFs se estiver editando
+                const pdfsList = document.getElementById('part-pdfs-list');
+                pdfsList.innerHTML = '';
+                
+                if (part && part.pdfs) {
+                    part.pdfs.forEach((pdf, index) => {
+                        const pdfElement = document.createElement('div');
+                        pdfElement.className = 'pdf-item';
+                        pdfElement.innerHTML = `
+                            <div><strong>${pdf.title}</strong></div>
+                            <div style="font-size: 0.8rem;">Tamanho: ${pdf.size}, Data: ${pdf.date}</div>
+                            <div style="font-size: 0.8rem;">Arquivo: ${pdf.file}</div>
+                            <div class="pdf-actions">
+                                <button class="pdf-action-btn btn-warning edit-pdf" data-index="${index}">Editar PDF</button>
+                                <button class="pdf-action-btn btn-danger delete-pdf" data-index="${index}">Excluir PDF</button>
+                            </div>
+                        `;
+                        pdfsList.appendChild(pdfElement);
+                    });
+                }
+                
+                // Adicionar event listeners
+                document.getElementById('add-pdf-button').addEventListener('click', () => {
+                    const title = document.getElementById('pdf-title').value;
+                    const size = document.getElementById('pdf-size').value;
+                    const date = document.getElementById('pdf-date').value;
+                    const file = document.getElementById('pdf-file').value;
+                    
+                    if (!title || !file) {
+                        showNotification('Preencha pelo menos o título e o arquivo/link do PDF', 'error');
+                        return;
+                    }
+                    
+                    const newPdf = { title, size, date, file };
+                    
+                    if (editingPdfIndex !== null) {
+                        // Editar PDF existente
+                        part.pdfs[editingPdfIndex] = newPdf;
+                        editingPdfIndex = null;
+                    } else {
+                        // Adicionar novo PDF
+                        if (!part) {
+                            part = { pdfs: [] };
+                        }
+                        if (!part.pdfs) {
+                            part.pdfs = [];
+                        }
+                        part.pdfs.push(newPdf);
+                    }
+                    
+                    // Atualizar lista de PDFs
+                    updatePartPdfsList(part.pdfs);
+                    
+                    // Limpar campos
+                    document.getElementById('pdf-title').value = '';
+                    document.getElementById('pdf-size').value = '';
+                    document.getElementById('pdf-date').value = '';
+                    document.getElementById('pdf-file').value = '';
+                    
+                    showNotification('PDF adicionado/atualizado com sucesso', 'success');
+                });
+                
+                // Adicionar event listeners para editar/excluir PDFs
+                pdfsList.querySelectorAll('.edit-pdf').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = e.target.dataset.index;
+                        editingPdfIndex = index;
+                        const pdf = part.pdfs[index];
+                        
+                        document.getElementById('pdf-title').value = pdf.title;
+                        document.getElementById('pdf-size').value = pdf.size || '';
+                        document.getElementById('pdf-date').value = pdf.date || '';
+                        document.getElementById('pdf-file').value = pdf.file;
+                    });
+                });
+                
+                pdfsList.querySelectorAll('.delete-pdf').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = e.target.dataset.index;
+                        part.pdfs.splice(index, 1);
+                        updatePartPdfsList(part.pdfs);
+                        showNotification('PDF excluído com sucesso', 'success');
+                    });
+                });
+                
+                // Substituir o botão de salvar do modal principal
+                modalSave.onclick = () => {
+                    const partName = document.getElementById('part-name').value;
+                    const partImage = document.getElementById('part-image').value;
+                    
+                    if (!partName) {
+                        showNotification('Informe o nome da parte', 'error');
+                        return;
+                    }
+                    
+                    if (editingPartIndex !== null) {
+                        // Editar parte existente
+                        part.name = partName;
+                        part.image = partImage;
+                    } else {
+                        // Adicionar nova parte
+                        if (!submodel.parts) submodel.parts = [];
+                        submodel.parts.push({
+                            name: partName,
+                            image: partImage,
+                            pdfs: part && part.pdfs ? part.pdfs : []
+                        });
+                    }
+                    
+                    saveData();
+                    updateManufacturerView();
+                    modal.style.display = 'none';
+                    
+                    showNotification(editingPartIndex !== null ? 'Parte atualizada com sucesso' : 'Parte adicionada com sucesso', 'success');
+                };
+                
+                modal.style.display = 'flex';
+            }
+            
+            // Atualizar lista de PDFs no modal de partes
+            function updatePartPdfsList(pdfs) {
+                const pdfsList = document.getElementById('part-pdfs-list');
+                pdfsList.innerHTML = '';
+                
+                if (pdfs && pdfs.length > 0) {
+                    pdfs.forEach((pdf, index) => {
+                        const pdfElement = document.createElement('div');
+                        pdfElement.className = 'pdf-item';
+                        pdfElement.innerHTML = `
+                            <div><strong>${pdf.title}</strong></div>
+                            <div style="font-size: 0.8rem;">Tamanho: ${pdf.size}, Data: ${pdf.date}</div>
+                            <div style="font-size: 0.8rem;">Arquivo: ${pdf.file}</div>
+                            <div class="pdf-actions">
+                                <button class="pdf-action-btn btn-warning edit-pdf" data-index="${index}">Editar PDF</button>
+                                <button class="pdf-action-btn btn-danger delete-pdf" data-index="${index}">Excluir PDF</button>
+                            </div>
+                        `;
+                        pdfsList.appendChild(pdfElement);
+                    });
+                } else {
+                    pdfsList.innerHTML = '<div class="pdf-item">Nenhum PDF adicionado</div>';
+                }
+                
+                // Adicionar event listeners para editar/excluir PDFs
+                pdfsList.querySelectorAll('.edit-pdf').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = e.target.dataset.index;
+                        editingPdfIndex = index;
+                        const pdf = pdfs[index];
+                        
+                        document.getElementById('pdf-title').value = pdf.title;
+                        document.getElementById('pdf-size').value = pdf.size || '';
+                        document.getElementById('pdf-date').value = pdf.date || '';
+                        document.getElementById('pdf-file').value = pdf.file;
+                    });
+                });
+                
+                pdfsList.querySelectorAll('.delete-pdf').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = e.target.dataset.index;
+                        pdfs.splice(index, 1);
+                        updatePartPdfsList(pdfs);
+                        showNotification('PDF excluído com sucesso', 'success');
+                    });
+                });
+            }
+            
+            // Excluir item
+            function deleteItem(type, name, manufacturerName = null, modelName = null) {
+                let message = '';
+                
+                if (type === 'manufacturer') {
+                    message = `Tem certeza que deseja excluir o fabricante "${name}" e todos os seus modelos e submodelos?`;
+                } else if (type === 'model') {
+                    message = `Tem certeza que deseja excluir o modelo "${name}" e todos os seus submodelos?`;
+                } else if (type === 'submodel') {
+                    message = `Tem certeza que deseja excluir o submodelo "${name}"?`;
+                }
+                
+                if (!confirm(message)) return;
+                
+                if (type === 'manufacturer') {
+                    data.manufacturers = data.manufacturers.filter(m => m.name !== name);
+                } else if (type === 'model') {
+                    const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                    manufacturer.models = manufacturer.models.filter(m => m.name !== name);
+                } else if (type === 'submodel') {
+                    const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                    const model = manufacturer.models.find(m => m.name === modelName);
+                    model.submodels = model.submodels.filter(s => s.name !== name);
+                }
+                
+                saveData();
+                updateSelects();
+                updateManufacturerView();
+                
+                showNotification('Item excluído com sucesso', 'success');
+            }
+            
+            // Excluir parte
+            function deletePart(manufacturerName, modelName, submodelName, partIndex) {
+                if (!confirm('Tem certeza que deseja excluir esta parte?')) return;
+                
+                const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                const model = manufacturer.models.find(m => m.name === modelName);
+                const submodel = model.submodels.find(s => s.name === submodelName);
+                
+                submodel.parts.splice(partIndex, 1);
+                
+                saveData();
+                updateManufacturerView();
+                modal.style.display = 'none';
+                
+                showNotification('Parte excluída com sucesso', 'success');
+            }
+            
+            // Adicionar fabricante(s)
+            function addManufacturer() {
+                const nameInput = document.getElementById('manufacturer-name');
+                const imageInput = document.getElementById('manufacturer-image');
+                const customImageInput = document.getElementById('manufacturer-custom-image');
+                const batchInput = document.getElementById('manufacturer-batch');
+                const useWebmotors = document.getElementById('manufacturer-webmotors').checked;
+                const items = [];
+                
+                // Adicionar item individual se existir
+                const individualName = nameInput.value.trim();
+                let individualImage = imageInput.value.trim();
+                
+                // Se não estiver usando WebMotors, usar a imagem personalizada
+                if (!useWebmotors && customImageInput.value.trim()) {
+                    individualImage = customImageInput.value.trim();
+                }
+                
+                if (individualName) {
+                    items.push({ name: individualName, image: individualImage });
+                }
+                
+                // Adicionar itens em lote se existirem
+                const batchItems = batchInput.value.split('\n')
+                    .map(line => line.trim())
+                    .filter(line => line)
+                    .map(line => {
+                        const [name, image] = line.split(',');
+                        return { name: name.trim(), image: image ? image.trim() : '' };
+                    });
+                
+                items.push(...batchItems);
+                
+                if (items.length === 0) {
+                    showNotification('Por favor, informe pelo menos um fabricante', 'error');
+                    return;
+                }
+                
+                let addedCount = 0;
+                let skippedCount = 0;
+                
+                // Adicionar fabricantes
+                items.forEach(item => {
+                    // Verificar se já existe
+                    if (data.manufacturers.some(m => m.name.toLowerCase() === item.name.toLowerCase())) {
+                        skippedCount++;
+                        return;
+                    }
+                    
+                    // Gerar URL da imagem do fabricante se não fornecida
+                    let imageUrl = item.image;
+                    if (!imageUrl && useWebmotors) {
+                        imageUrl = `https://www.webmotors.com.br/tabela-fipe/_next/image?url=https%3A%2F%2Fwww.webmotors.com.br%2Fimagens%2Fprod%2Fportal%2Fimg%2Flogos%2Fcarro%2F${item.name.toLowerCase()}.webp%3Fw%3D148%26h%3D148%26q%3D148%26t%3Dtrue%26z%3D3106&w=376&q=75`;
+                    } else if (!imageUrl) {
+                        imageUrl = 'https://cdn-icons-png.flaticon.com/512/2070/2070478.png'; // Imagem padrão
+                    }
+                    
+                    // Adicionar fabricante
+                    data.manufacturers.push({
+                        name: item.name,
+                        image: imageUrl,
+                        useWebmotors: useWebmotors,
+                        models: []
+                    });
+                    
+                    addedCount++;
+                });
+                
+                // Salvar e atualizar UI
+                saveData();
+                updateSelects();
+                nameInput.value = '';
+                imageInput.value = '';
+                customImageInput.value = '';
+                batchInput.value = '';
+                
+                if (addedCount > 0) {
+                    showNotification(`${addedCount} fabricante(s) adicionado(s) com sucesso${skippedCount > 0 ? `, ${skippedCount} já existiam` : ''}`, 'success');
+                } else if (skippedCount > 0) {
+                    showNotification('Todos os fabricantes informados já existiam', 'error');
+                }
+            }
+            
+            // Adicionar modelo(s)
+            function addModel() {
+                const manufacturerName = manufacturerSelect.value;
+                const nameInput = document.getElementById('model-name');
+                const imageInput = document.getElementById('model-image');
+                const batchInput = document.getElementById('model-batch');
+                const items = [];
+                
+                if (!manufacturerName) {
+                    showNotification('Por favor, selecione um fabricante', 'error');
+                    return;
+                }
+                
+                // Adicionar item individual se existir
+                const individualName = nameInput.value.trim();
+                const individualImage = imageInput.value.trim();
+                if (individualName) {
+                    items.push({ name: individualName, image: individualImage });
+                }
+                
+                // Adicionar itens em lote se existirem
+                const batchItems = batchInput.value.split('\n')
+                    .map(line => line.trim())
+                    .filter(line => line)
+                    .map(line => {
+                        const [name, image] = line.split(',');
+                        return { name: name.trim(), image: image ? image.trim() : '' };
+                    });
+                
+                items.push(...batchItems);
+                
+                if (items.length === 0) {
+                    showNotification('Por favor, informe pelo menos um modelo', 'error');
+                    return;
+                }
+                
+                // Encontrar fabricante
+                const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                if (!manufacturer) {
+                    showNotification('Fabricante não encontrado', 'error');
+                    return;
+                }
+                
+                let addedCount = 0;
+                let skippedCount = 0;
+                
+                // Adicionar modelos
+                items.forEach(item => {
+                    // Verificar se já existe
+                    if (manufacturer.models && manufacturer.models.some(m => m.name.toLowerCase() === item.name.toLowerCase())) {
+                        skippedCount++;
+                        return;
+                    }
+                    
+                    // Gerar URL da imagem do modelo se não fornecida
+                    let imageUrl = item.image;
+                    if (!imageUrl) {
+                        imageUrl = 'https://cdn-icons-png.flaticon.com/512/55/55283.png'; // Ícone de carro
+                    }
+                    
+                    // Adicionar modelo
+                    if (!manufacturer.models) manufacturer.models = [];
+                    manufacturer.models.push({
+                        name: item.name,
+                        image: imageUrl,
+                        submodels: []
+                    });
+                    
+                    addedCount++;
+                });
+                
+                // Salvar e atualizar UI
+                saveData();
+                updateSelects();
+                nameInput.value = '';
+                imageInput.value = '';
+                batchInput.value = '';
+                updateManufacturerView();
+                
+                if (addedCount > 0) {
+                    showNotification(`${addedCount} modelo(s) adicionado(s) com sucesso${skippedCount > 0 ? `, ${skippedCount} já existiam` : ''}`, 'success');
+                } else if (skippedCount > 0) {
+                    showNotification('Todos os modelos informados já existiam', 'error');
+                }
+            }
+            
+            // Adicionar submodelo(s)
+            function addSubmodel() {
+                const manufacturerName = manufacturerSelectSub.value;
+                const modelName = modelSelectSub.value;
+                const nameInput = document.getElementById('submodel-name');
+                const imageInput = document.getElementById('submodel-image');
+                const batchInput = document.getElementById('submodel-batch');
+                const injectionChecked = document.getElementById('injection-material').checked;
+                const lubricationChecked = document.getElementById('lubrication-material').checked;
+                const transmissionChecked = document.getElementById('transmission-material').checked;
+                const items = [];
+                
+                if (!manufacturerName) {
+                    showNotification('Por favor, selecione um fabricante', 'error');
+                    return;
+                }
+                
+                if (!modelName) {
+                    showNotification('Por favor, selecione um modelo', 'error');
+                    return;
+                }
+                
+                // Adicionar item individual se existir
+                const individualName = nameInput.value.trim();
+                const individualImage = imageInput.value.trim();
+                if (individualName) {
+                    items.push({ name: individualName, image: individualImage });
+                }
+                
+                // Adicionar itens em lote se existirem
+                const batchItems = batchInput.value.split('\n')
+                    .map(line => line.trim())
+                    .filter(line => line)
+                    .map(line => {
+                        const [name, image] = line.split(',');
+                        return { name: name.trim(), image: image ? image.trim() : '' };
+                    });
+                
+                items.push(...batchItems);
+                
+                if (items.length === 0) {
+                    showNotification('Por favor, informe pelo menos um submodelo', 'error');
+                    return;
+                }
+                
+                // Encontrar fabricante e modelo
+                const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                if (!manufacturer) {
+                    showNotification('Fabricante não encontrado', 'error');
+                    return;
+                }
+                
+                const model = manufacturer.models.find(m => m.name === modelName);
+                if (!model) {
+                    showNotification('Modelo não encontrado', 'error');
+                    return;
+                }
+                
+                // Criar array de partes com base nas seleções
+                const parts = [];
+                
+                if (injectionChecked) {
+                    parts.push(JSON.parse(JSON.stringify(defaultMaterials.injection)));
+                }
+                
+                if (lubricationChecked) {
+                    parts.push(JSON.parse(JSON.stringify(defaultMaterials.lubrication)));
+                }
+                
+                if (transmissionChecked) {
+                    parts.push(JSON.parse(JSON.stringify(defaultMaterials.transmission)));
+                }
+                
+                let addedCount = 0;
+                let skippedCount = 0;
+                
+                // Adicionar submodelos
+                items.forEach(item => {
+                    // Verificar se já existe
+                    if (model.submodels && model.submodels.some(s => s.name.toLowerCase() === item.name.toLowerCase())) {
+                        skippedCount++;
+                        return;
+                    }
+                    
+                    // Gerar URL da imagem do submodelo se não fornecida
+                    let imageUrl = item.image;
+                    if (!imageUrl) {
+                        imageUrl = 'https://cdn-icons-png.flaticon.com/512/55/55283.png'; // Ícone de carro
+                    }
+                    
+                    // Adicionar submodelo
+                    if (!model.submodels) model.submodels = [];
+                    model.submodels.push({
+                        name: item.name,
+                        image: imageUrl,
+                        parts: JSON.parse(JSON.stringify(parts))
+                    });
+                    
+                    addedCount++;
+                });
+                
+                // Salvar e atualizar UI
+                saveData();
+                nameInput.value = '';
+                imageInput.value = '';
+                batchInput.value = '';
+                updateManufacturerView();
+                
+                if (addedCount > 0) {
+                    showNotification(`${addedCount} submodelo(s) adicionado(s) com sucesso${skippedCount > 0 ? `, ${skippedCount} já existiam` : ''}`, 'success');
+                } else if (skippedCount > 0) {
+                    showNotification('Todos os submodelos informados já existiam', 'error');
+                }
+            }
+            
+            // Adicionar PDF
+            function addPDF() {
+                const title = document.getElementById('pdf-title').value;
+                const size = document.getElementById('pdf-size').value;
+                const date = document.getElementById('pdf-date').value;
+                const file = document.getElementById('pdf-file').value;
+                
+                if (!title || !file) {
+                    showNotification('Preencha pelo menos o título e o arquivo/link do PDF', 'error');
+                    return;
+                }
+                
+                currentPDFs.push({ title, size, date, file });
+                
+                // Atualizar lista de PDFs
+                updatePDFsList();
+                
+                // Limpar campos
+                document.getElementById('pdf-title').value = '';
+                document.getElementById('pdf-size').value = '';
+                document.getElementById('pdf-date').value = '';
+                document.getElementById('pdf-file').value = '';
+                
+                showNotification('PDF adicionado à lista', 'success');
+            }
+            
+            // Atualizar lista de PDFs
+            function updatePDFsList() {
+                pdfsList.innerHTML = '';
+                
+                currentPDFs.forEach((pdf, index) => {
+                    const pdfItem = document.createElement('div');
+                    pdfItem.className = 'pdf-item';
+                    pdfItem.innerHTML = `
+                        <div><strong>${pdf.title}</strong></div>
+                        <div style="font-size: 0.8rem;">Arquivo: ${pdf.file}</div>
+                        <div class="pdf-actions">
+                            <button class="pdf-action-btn btn-danger remove-pdf" data-index="${index}">Remover</button>
+                        </div>
+                    `;
+                    pdfsList.appendChild(pdfItem);
+                });
+                
+                // Adicionar event listeners para remover PDFs
+                pdfsList.querySelectorAll('.remove-pdf').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = e.target.dataset.index;
+                        currentPDFs.splice(index, 1);
+                        updatePDFsList();
+                    });
+                });
+            }
+            
+            // Adicionar parte
+            function addPart() {
+                const manufacturerName = manufacturerSelectParts.value;
+                const modelName = modelSelectParts.value;
+                const submodelName = submodelSelectParts.value;
+                const partName = document.getElementById('part-name').value;
+                const partImage = document.getElementById('part-image').value;
+                
+                if (!manufacturerName || !modelName || !submodelName) {
+                    showNotification('Por favor, selecione um fabricante, modelo e submodelo', 'error');
+                    return;
+                }
+                
+                if (!partName) {
+                    showNotification('Por favor, informe o nome da parte', 'error');
+                    return;
+                }
+                
+                // Encontrar fabricante, modelo e submodelo
+                const manufacturer = data.manufacturers.find(m => m.name === manufacturerName);
+                if (!manufacturer) {
+                    showNotification('Fabricante não encontrado', 'error');
+                    return;
+                }
+                
+                const model = manufacturer.models.find(m => m.name === modelName);
+                if (!model) {
+                    showNotification('Modelo não encontrado', 'error');
+                    return;
+                }
+                
+                const submodel = model.submodels.find(s => s.name === submodelName);
+                if (!submodel) {
+                    showNotification('Submodelo não encontrado', 'error');
+                    return;
+                }
+                
+                // Gerar URL da imagem da parte se não fornecida
+                let imageUrl = partImage;
+                if (!imageUrl) {
+                    imageUrl = 'https://cdn-icons-png.flaticon.com/512/337/337946.png'; // Ícone de engrenagem padrão
+                }
+                
+                // Adicionar parte
+                if (!submodel.parts) submodel.parts = [];
+                submodel.parts.push({
+                    name: partName,
+                    image: imageUrl,
+                    pdfs: [...currentPDFs]
+                });
+                
+                // Salvar e atualizar UI
+                saveData();
+                updateManufacturerView();
+                
+                // Limpar campos
+                document.getElementById('part-name').value = '';
+                document.getElementById('part-image').value = '';
+                currentPDFs = [];
+                updatePDFsList();
+                
+                showNotification('Parte adicionada com sucesso', 'success');
+            }
+            
+            // Exportar dados
+            function exportData() {
+                const dataStr = JSON.stringify(data, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = 'dados-manutencao.json';
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+                
+                showNotification('Dados exportados com sucesso', 'success');
+            }
+            
+            // Importar dados
+            function importData() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                
+                input.onchange = e => {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        try {
+                            const importedData = JSON.parse(e.target.result);
+                            data = importedData;
+                            saveData();
+                            updateSelects();
+                            updateManufacturerView();
+                            
+                            showNotification('Dados importados com sucesso', 'success');
+                        } catch (error) {
+                            showNotification('Erro ao importar dados. Verifique o arquivo.', 'error');
+                        }
+                    };
+                    
+                    reader.readAsText(file);
+                };
+                
+                input.click();
+            }
+            
+            // Limpar dados
+            function clearData() {
+                if (!confirm('Tem certeza que deseja limpar todos os dados? Esta ação não pode ser desfeita.')) return;
+                
+                data = { manufacturers: [] };
+                saveData();
+                updateSelects();
+                updateManufacturerView();
+                
+                showNotification('Dados limpos com sucesso', 'success');
+            }
+            
+            // Atualizar preview dos dados
+            function updateDataPreview() {
+                // Formatar a constante como no exemplo fornecido
+                let formattedData = 'const data = ' + JSON.stringify(data, null, 2) + ';';
+                dataPreview.innerHTML = formattedData;
+            }
+            
+            // Copiar dados para a área de transferência
+            function copyDataToClipboard() {
+                const textToCopy = 'const data = ' + JSON.stringify(data, null, 2) + ';';
+                
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    showNotification('Dados copiados para a área de transferência!', 'success');
+                }).catch(err => {
+                    showNotification('Falha ao copiar dados: ' + err, 'error');
+                });
+            }
+            
+            // Copiar toda a constante para a área de transferência
+            function copyConstantToClipboard() {
+                const textToCopy = 'const data = ' + JSON.stringify(data, null, 2) + ';';
+                
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    showNotification('Constante copiada para a área de transferência!', 'success');
+                }).catch(err => {
+                    showNotification('Falha ao copiar constante: ' + err, 'error');
+                });
+            }
+            
+            // Atualizar canvas de visualização
+            function updatePreviewCanvas() {
+                if (data.manufacturers.length === 0) {
+                    previewCanvas.innerHTML = `
+                        <div class="preview-item">
+                            <i class="fas fa-industry" style="font-size: 2rem; color: #7f8c8d;"></i>
+                            <div class="title">Seus dados aparecerão aqui</div>
+                            <div class="subtitle">Adicione fabricantes para visualizar</div>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                previewCanvas.innerHTML = '';
+                
+                data.manufacturers.forEach(manufacturer => {
+                    const manufacturerItem = document.createElement('div');
+                    manufacturerItem.className = 'preview-item';
+                    manufacturerItem.innerHTML = `
+                        <img src="${manufacturer.image}" alt="${manufacturer.name}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2070/2070478.png'">
+                        <div class="title">${manufacturer.name}</div>
+                        <div class="subtitle">${manufacturer.models ? manufacturer.models.length : 0} modelo(s)</div>
+                    `;
+                    previewCanvas.appendChild(manufacturerItem);
+                    
+                    // Adicionar modelos se existirem
+                    if (manufacturer.models) {
+                        manufacturer.models.forEach(model => {
+                            const modelItem = document.createElement('div');
+                            modelItem.className = 'preview-item';
+                            modelItem.innerHTML = `
+                                <img src="${model.image}" alt="${model.name}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2070/2070478.png'">
+                                <div class="title">${model.name}</div>
+                                <div class="subtitle">${model.submodels ? model.submodels.length : 0} submodelo(s)</div>
+                            `;
+                            previewCanvas.appendChild(modelItem);
+                            
+                            // Adicionar submodelos se existirem
+                            if (model.submodels) {
+                                model.submodels.forEach(submodel => {
+                                    const submodelItem = document.createElement('div');
+                                    submodelItem.className = 'preview-item';
+                                    submodelItem.innerHTML = `
+                                        <img src="${submodel.image}" alt="${submodel.name}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2070/2070478.png'">
+                                        <div class="title">${submodel.name}</div>
+                                        <div class="subtitle">${submodel.parts ? submodel.parts.length : 0} parte(s)</div>
+                                    `;
+                                    previewCanvas.appendChild(submodelItem);
+                                });
+                            }
+                        });
+                    }
+                });
+            }
+            
+            // Mostrar notificação
+            function showNotification(message, type) {
+                notification.textContent = message;
+                notification.className = `notification ${type}`;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
